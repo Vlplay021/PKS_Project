@@ -25,6 +25,25 @@ App::App()
     regenerateArray();
 }
 
+void App::setArraySize(std::size_t size) {
+    arraySize_ = clampInt(static_cast<int>(size), 5, 50);
+    regenerateArray();
+}
+
+void App::setSpeed(int speed) {
+    speedMs_ = clampInt(speed, 10, 1000);
+}
+
+void App::setCurrentType(SortType type) {
+    currentType_ = type;
+}
+
+void App::setData(const std::vector<int>& data) {
+    data_ = data;
+    arraySize_ = data_.size();
+    // Не меняем minValue_/maxValue_ для простоты
+}
+
 std::string App::trim(const std::string& s) {
     const auto first = s.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) {
@@ -90,23 +109,38 @@ void App::changeSpeed(int delta) {
     speedMs_ = clampInt(speedMs_ + delta, 10, 1000);
 }
 
-void App::sortCurrentArray() {
+void App::sortCurrentArray(bool interactive) {
     auto algorithm = SortAlgorithmFactory::create(currentType_);
     const std::string title = algorithm->name();
 
-    auto onUpdate = [this, title](const std::vector<int>& current, std::size_t a, std::size_t b, const std::string& state) {
-        visualizer_.render(current, a, b, title + " | " + state);
-        std::this_thread::sleep_for(std::chrono::milliseconds(speedMs_));
+    auto onUpdate = [this, title, interactive](const std::vector<int>& current, std::size_t a, std::size_t b, const std::string& state) {
+        if (interactive) {
+            visualizer_.render(current, a, b, title + " | " + state);
+            std::this_thread::sleep_for(std::chrono::milliseconds(speedMs_));
+        }
     };
 
-    visualizer_.render(data_, 0, 0, title + " | start");
-    std::this_thread::sleep_for(std::chrono::milliseconds(speedMs_));
+    if (interactive) {
+        visualizer_.render(data_, 0, 0, title + " | start");
+        std::this_thread::sleep_for(std::chrono::milliseconds(speedMs_));
+    }
 
     algorithm->sort(data_, onUpdate);
 
-    visualizer_.render(data_, data_.size(), data_.size(), title + " | finished");
-    std::cout << "\nSorting completed.\n";
-    waitForEnter();
+    if (interactive) {
+        visualizer_.render(data_, data_.size(), data_.size(), title + " | finished");
+        std::cout << "\nSorting completed.\n";
+        waitForEnter();
+    } else {
+        std::cout << "Sorted array: ";
+        for (size_t i = 0; i < data_.size(); ++i) {
+            std::cout << data_[i] << (i+1 == data_.size() ? "\n" : " ");
+        }
+    }
+}
+
+void App::runNonInteractive() {
+    sortCurrentArray(false);
 }
 
 void App::run() {
@@ -140,7 +174,7 @@ void App::run() {
             case '-': changeSize(-5); break;
             case '>': changeSpeed(-20); break;
             case '<': changeSpeed(20); break;
-            case 's': sortCurrentArray(); break;
+            case 's': sortCurrentArray(true); break;
             case 'q': running = false; break;
             default: break;
         }
