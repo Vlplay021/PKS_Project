@@ -3,7 +3,6 @@
 
 TEST_CASE("App size and speed manipulation", "[app]") {
     App app;
-    // Исходные значения по умолчанию (15, 120)
     CHECK(app.getArraySize() == 15);
     CHECK(app.getSpeed() == 120);
 
@@ -13,9 +12,9 @@ TEST_CASE("App size and speed manipulation", "[app]") {
         CHECK(app.getData().size() == 25);
     }
     SECTION("size clamping") {
-        app.setArraySize(3);   // меньше минимума (5)
+        app.setArraySize(3);
         CHECK(app.getArraySize() == 5);
-        app.setArraySize(100); // больше максимума (50)
+        app.setArraySize(100);
         CHECK(app.getArraySize() == 50);
     }
     SECTION("speed clamping") {

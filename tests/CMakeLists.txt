@@ -13,5 +13,4 @@ include(CTest)
 include(Catch)
 catch_discover_tests(unit_tests)
 
-# Мини-программы для тестовых сценариев
 add_subdirectory(scenarios)
