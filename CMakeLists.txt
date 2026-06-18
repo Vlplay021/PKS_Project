@@ -6,7 +6,6 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Удобные пути для бинарных файлов
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
@@ -35,12 +34,10 @@ else()
     target_compile_options(SortingVisualizer_lib PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-# Исполняемый файл приложения
 add_executable(target_exec src/main.cpp)
 target_link_libraries(target_exec PRIVATE SortingVisualizer_lib)
 target_include_directories(target_exec PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-# Тестирование
 if(BUILD_TESTING)
     include(FetchContent)
     FetchContent_Declare(
